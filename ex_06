@@ -1,0 +1,131 @@
+create database ptnsvalcty;
+
+CREATE TABLE departments (
+      dept_id SERIAL PRIMARY KEY,
+      dept_name VARCHAR(100)
+);
+CREATE TABLE employees (
+      emp_id SERIAL PRIMARY KEY,
+      emp_name VARCHAR(100),
+      dept_id INT REFERENCES departments(dept_id),
+      salary NUMERIC(10,2),
+      hire_date DATE
+);
+CREATE TABLE projects (
+      project_id SERIAL PRIMARY KEY,
+      project_name VARCHAR(100),
+      dept_id INT REFERENCES departments(dept_id)
+);
+
+insert into departments (dept_name)
+values ('CÔng nghệ thông tin'),
+       ('Kinh doanh'),
+       ('Kế toán'),
+       ('Nhân sự');
+
+insert into employees (emp_name, salary, dept_id )
+values
+    ('Nguyễn Văn An', 25000000, 1),
+    ('Trần Thị Bình', 22000000, 1),
+    ('Lê Văn Cường', 18000000, 1),
+
+    ('Phạm Thị Dung', 20000000, 2),
+    ('Hoàng Văn Đức', 16000000, 2),
+    ('Đỗ Thị Giang', 14000000, 2),
+
+    ('Bùi Văn Hải', 15000000, 3),
+    ('Vũ Thị Hương', 13000000, 3),
+
+    ('Ngô Văn Khánh', 12000000, 4),
+    ('Đặng Thị Lan', 11000000, 4);
+
+
+insert into projects (project_name, dept_id )
+values
+    ('Xây dựng hệ thống quản lý', 1),
+    ('Phát triển ứng dụng bán hàng', 1),
+    ('Chiến dịch quảng cáo mùa hè', 2),
+    ('Mở rộng thị trường miền Bắc', 2),
+    ('Kiểm toán tài chính năm 2026', 3),
+    ('Tuyển dụng nhân sự mới', 4);
+
+select
+    e.emp_name as "tên nhân viên",
+    d.dept_name as "phòng ban",
+    e.salary as "lương"
+from employees as e
+        join departments as d
+                    on e.dept_id = d.dept_id
+
+
+
+select
+    sum(e.salary) as "tổng quỹ lương",
+    round(avg(e.salary), 2) as "lương trung bình",
+    max(e.salary) as "lương cao nhất",
+    min(e.salary) as "lương thấp nhất",
+    count(e.emp_id) as "số nhân viên"
+from employees as e;
+
+
+select
+    d.dept_id as "mã phòng ban",
+    d.dept_name as "tên phòng ban",
+    round(avg(e.salary), 2) as "lương trung bình",
+    count(e.emp_id) as "số nhân viên"
+from departments as d
+         inner join employees as e
+                    on d.dept_id = e.dept_id
+group by
+    d.dept_id,
+    d.dept_name
+order by d.dept_id;
+
+
+
+select
+    d.dept_id as "mã phòng ban",
+    d.dept_name as "tên phòng ban",
+    round(avg(e.salary), 2) as "lương trung bình",
+    count(e.emp_id) as "số nhân viên"
+from departments as d
+         inner join employees as e
+                    on d.dept_id = e.dept_id
+group by
+    d.dept_id,
+    d.dept_name
+having avg(e.salary) > 15000000
+order by avg(e.salary) desc;
+
+select
+    p.project_id as "mã dự án",
+    p.project_name as "tên dự án",
+    d.dept_name as "phòng ban phụ trách",
+    e.emp_id as "mã nhân viên",
+    e.emp_name as "tên nhân viên",
+    e.salary as "lương"
+from projects as p
+         inner join departments as d
+                    on p.dept_id = d.dept_id
+         inner join employees as e
+                    on d.dept_id = e.dept_id
+order by
+    p.project_id,
+    e.emp_id;
+
+
+select
+    e.emp_id as "mã nhân viên",
+    e.emp_name as "tên nhân viên",
+    d.dept_name as "phòng ban",
+    e.salary as "lương cao nhất"
+from employees as e
+         inner join departments as d
+                    on e.dept_id = d.dept_id
+where e.salary in (,
+    select max(e2.salary)
+    from employees as e2
+    where e2.dept_id = e.dept_id
+)
+order by e.dept_id;
+
